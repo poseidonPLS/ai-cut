@@ -11,6 +11,9 @@ import { createCutRoutes } from '../lib/routes.mjs';
 import { commit } from '../lib/store.mjs';
 import { FIXTURE, removeDir, tempEpisode } from './_helpers.mjs';
 
+// text cards are drawn with Pillow; without it compile and plan skip them, so the card checks skip too
+const NO_PIL = spawnSync('python3', ['-c', 'import PIL'], { stdio: 'ignore' }).status !== 0 && 'no Pillow for python3';
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CUT = path.join(HERE, '..');
 const CLI = path.join(CUT, 'cli.mjs');
@@ -110,7 +113,7 @@ test('plan: V1 layers match compile edl.json frame for frame', withMedia((root) 
   assert.equal(p.duration_f, Math.round(edl.total_seconds * edl.fps));
 }));
 
-test('plan: speed, hold, track flags, item enabled, gain and gain_pts are read; absent flags mean on', withMedia((root) => {
+test('plan: speed, hold, track flags, item enabled, gain and gain_pts are read; absent flags mean on', { skip: NO_PIL }, withMedia((root) => {
   const tl = readTl(root);
   const v1 = track(tl, 'V1').items;
   v1[1].speed = 1.5;
@@ -432,7 +435,7 @@ test('plan: a connected V2 clip with sound has its own clip segment (compile.ove
   assert.equal(seg('c2_a').muted, true, 'muted track');
 }));
 
-test('plan U3: V2+ connected clips and text cards stack as compile.layer_items does; hidden tracks and disabled items are left out', withMedia((root) => {
+test('plan U3: V2+ connected clips and text cards stack as compile.layer_items does; hidden tracks and disabled items are left out', { skip: NO_PIL }, withMedia((root) => {
   const tl = readTl(root);
   tl.tracks.splice(2, 0,
     { id: 'V2', kind: 'video', items: [

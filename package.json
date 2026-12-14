@@ -5,6 +5,14 @@
   "type": "module",
   "license": "MIT",
   "author": "Poseidon (https://poseidon.sg)",
+  "homepage": "https://github.com/poseidonPLS/ai-cut",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/poseidonPLS/ai-cut.git"
+  },
+  "bugs": {
+    "url": "https://github.com/poseidonPLS/ai-cut/issues"
+  },
   "bin": {
     "ai-cut": "bin/ai-cut",
     "ai-cut-mcp": "mcp.mjs"

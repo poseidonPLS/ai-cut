@@ -36,7 +36,7 @@ Developed on macOS. The CLI, compiler and web UI should also run on Linux, and C
 ## Quick start
 
 ```bash
-git clone <this repo> ai-cut && cd ai-cut
+git clone https://github.com/poseidonPLS/ai-cut.git && cd ai-cut
 ln -s "$PWD/bin/ai-cut" /usr/local/bin/ai-cut      # or call bin/ai-cut directly
 bash examples/quickstart.sh ./sample                # generates media, edits, compiles
 ```

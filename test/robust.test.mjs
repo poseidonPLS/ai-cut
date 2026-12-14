@@ -419,9 +419,10 @@ test('writers killed at random moments: every time the files read as the old or 
   try {
     for (let round = 0; round < 6; round++) {
       const c = spawn(process.execPath, [WRITER, root, '40', `r${round}`], { env: ENV, stdio: 'ignore' });
+      const exited = new Promise((r) => c.once('exit', r)); // listen from the start: a fast writer may finish before the kill
       await new Promise((r) => setTimeout(r, 30 + round * 23));
       c.kill('SIGKILL');
-      await new Promise((r) => c.on('exit', r));
+      await exited;
       const tl = load(root);
       const d = doctor(root, { repair: true });
       assert.ok(d.ok, `round ${round}: ${doctorText(d)}`);

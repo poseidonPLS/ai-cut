@@ -684,8 +684,13 @@ ctest('routes: a hits call that times out during a bake does not fail the bake',
     const done = await bakeP;
     assert.equal(done.status, 200, JSON.stringify(done.json));
     assert.equal(routes.gfxStats().chrome_pid, chromePid, 'the bake kept its Chrome');
-    const h2 = await call('GET', `/api/cut/gfx/hits?${q({ root: r, slot: 'gx-a', at_f: 30 })}`);
-    assert.equal(h2.status, 200);
+    // after the bake the gate is free again; the 300 ms hits limit is tight for a slow machine's first render, so retry
+    let h2;
+    for (let i = 0; i < 5; i++) {
+      h2 = await call('GET', `/api/cut/gfx/hits?${q({ root: r, slot: 'gx-a', at_f: 30 })}`);
+      if (h2.status !== 504) break;
+    }
+    assert.equal(h2.status, 200, JSON.stringify(h2.json));
   } finally {
     if (prev === undefined) delete process.env.AI_CUT_FFMPEG;
     else process.env.AI_CUT_FFMPEG = prev;

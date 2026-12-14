@@ -503,6 +503,7 @@ setTimeout(function () { location.href = 'file:///etc/hosts'; }, 900);`,
     // the image and fetch are stopped by the CSP header already; the navigation only by the tab's request filter
     assert.ok(blocked.some((u) => u.endsWith('/nav')), JSON.stringify(blocked));
   } finally {
+    other.closeAllConnections(); // Chrome may hold a preconnected socket with no request on it
     await new Promise((ok) => other.close(ok));
   }
 });

@@ -351,7 +351,7 @@ export class Chrome {
 
   /** A fresh tab with the given viewport. */
   async newPage({ width = 1920, height = 1080 } = {}) {
-    const { targetId } = await this.conn.send('Target.createTarget', { url: 'about:blank', width, height });
+    const { targetId } = await this.conn.send('Target.createTarget', { url: 'about:blank' }); // size comes from the override below: newer Chrome refuses width/height here for a tab
     const { sessionId } = await this.conn.send('Target.attachToTarget', { targetId, flatten: true });
     const page = new Page(this.conn, targetId, sessionId);
     await page.send('Runtime.enable');

@@ -666,7 +666,7 @@ ctest('finalize: active take changed during the bake is reported and the new act
 // ---- 4: one gate for hits and bakes; timeouts clean up before the slot frees ----
 
 ctest('routes: a hits call that times out during a bake does not fail the bake', async () => {
-  const slow = fakeFfmpeg('sleep 2; exec ffmpeg "$@"');
+  const slow = fakeFfmpeg('sleep 4; exec ffmpeg "$@"');
   const { r, routes, call, close, q } = await routesOn({ gfxTimeouts: { hits: 300, bake: 60_000 } });
   const prev = process.env.AI_CUT_FFMPEG;
   process.env.AI_CUT_FFMPEG = slow.file;
@@ -674,7 +674,8 @@ ctest('routes: a hits call that times out during a bake does not fail the bake',
   try {
     assert.equal((await call('GET', `/api/cut/gfx?${q({ root: r, slot: 'gx-a' })}`)).status, 200); // schema cached
     const bakeP = call('POST', '/api/cut/gfx/variant', { root: r, slot: 'gx-a', set: { 'text.google': 'During' } });
-    await sleep(400);
+    // wait for the bake to hold the gate and its Chrome to be up (slow CI machines need seconds, not 400 ms)
+    for (const end = Date.now() + 15_000; Date.now() < end && !(routes.gfxStats().bakes === 1 && routes.gfxStats().chrome_pid); ) await sleep(50);
     assert.equal(routes.gfxStats().bakes, 1);
     chromePid = routes.gfxStats().chrome_pid;
     assert.ok(chromePid && alive(chromePid));
@@ -698,7 +699,8 @@ ctest('routes: a timed-out bake kills its ffmpeg and frees the slot only after c
   const pidFile = path.join(tmpDir('ai-cut-pid-'), 'pid');
   roots.push(path.dirname(pidFile));
   const stuck = fakeFfmpeg(`echo $$ > '${pidFile}'; exec sleep 30`);
-  const { r, routes, call, close, q } = await routesOn({ gfxTimeouts: { bake: 2500 } });
+  // long enough for a slow machine to load the page and start ffmpeg; the stuck ffmpeg sleeps 30 s, so it still times out
+  const { r, routes, call, close, q } = await routesOn({ gfxTimeouts: { bake: 10_000 } });
   const prev = process.env.AI_CUT_FFMPEG;
   let chromePid = null;
   try {

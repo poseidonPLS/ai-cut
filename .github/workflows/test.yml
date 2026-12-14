@@ -28,6 +28,7 @@ jobs:
       - name: Pillow
         run: python3 -m pip install Pillow
       - name: tests
-        run: node --test test/*.test.mjs
+        # a hung test fails with its name after 3 min instead of the job being cancelled without a log
+        run: node --test --test-timeout=180000 test/*.test.mjs
       - name: quick start
         run: bash examples/quickstart.sh "$RUNNER_TEMP/sample"

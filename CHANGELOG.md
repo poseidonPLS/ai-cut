@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-15)
 
 First public release.
 
@@ -19,3 +19,4 @@ First public release.
 - MCP server (`mcp.mjs`) for agents.
 - Web editor (`/cut-ui/nle/`) and Director review page (`/director`), served by `ai-cut serve`.
 - Cut.app: native macOS shell with an AVFoundation viewer (source in `app/`, build with `app/build.sh`).
+- Runs on macOS and Linux; CI tests Ubuntu (Node 22, 24) and macOS (Node 24).

@@ -29,5 +29,5 @@ echo "== 4. checks"
 "$CUT" lint --root "$EP"
 
 echo "== 5. compile"
-"$CUT" compile --root "$EP"
+(cd "$EP" && "$CUT" compile)   # with no --root, the episode is the current folder
 echo "done: $EP/edit/cut/master.mp4"

@@ -825,6 +825,8 @@ async function compileCmd(flags, rootIn) {
     // the main compile prints its own progress and takes its own flags (--only, --pick, --size, --jobs, --edl-only):
     // hand the command line straight to py/compile.py, as the ai-cut wrapper does
     const raw = process.argv.slice(3).filter((a, i, all) => a !== '--local' && a !== '--actor' && !a.startsWith('--actor=') && all[i - 1] !== '--actor');
+    // with no --root, the episode is the current folder, as for every other command
+    if (!raw.some((a) => a === '--root' || a.startsWith('--root='))) raw.push('--root', root);
     const { spawnSync } = await import('node:child_process');
     const r = spawnSync('python3', [path.join(path.dirname(fileURLToPath(import.meta.url)), 'py', 'compile.py'), ...raw], { stdio: 'inherit' });
     if (r.status !== 0) throw fail('E_RENDER', `compile stopped with exit code ${r.status ?? r.signal}`);

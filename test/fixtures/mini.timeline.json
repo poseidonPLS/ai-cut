@@ -1,0 +1,535 @@
+{
+ "schema_version": 1,
+ "rev": 3,
+ "episode_id": "mini",
+ "title": "Mini Episode",
+ "lang": "en",
+ "fps": 24,
+ "size": [
+  1920,
+  1080
+ ],
+ "audio_master": {
+  "lufs": -14,
+  "tp_db": -1.5,
+  "sample_rate": 48000
+ },
+ "legacy": {
+  "imported_from": "edit/edl.json",
+  "total_f": 357
+ },
+ "vo_lines": {
+  "a1-1": {
+   "speaker": "Narrator",
+   "voice": "Narrator",
+   "text": "Hello.",
+   "wav": "vo/lines/a1-1.wav",
+   "dur_f": 40,
+   "candidates": {},
+   "active": null,
+   "review": {
+    "verdict": ""
+   },
+   "locked": false
+  },
+  "a1-2": {
+   "speaker": "Narrator",
+   "voice": "Narrator",
+   "text": "This week.",
+   "wav": "vo/lines/a1-2.wav",
+   "dur_f": 50,
+   "candidates": {},
+   "active": null,
+   "review": {
+    "verdict": ""
+   },
+   "locked": false
+  },
+  "a2-1": {
+   "speaker": "Narrator",
+   "voice": "Narrator",
+   "text": "Why it matters.",
+   "wav": "vo/lines/a2-1.wav",
+   "dur_f": 70,
+   "candidates": {},
+   "active": null,
+   "review": {
+    "verdict": ""
+   },
+   "locked": false
+  },
+  "b5-3": {
+   "speaker": "Narrator",
+   "voice": "Narrator",
+   "text": "Subscribe.",
+   "wav": "vo/lines/b5-3.wav",
+   "dur_f": 60,
+   "candidates": {},
+   "active": null,
+   "review": {
+    "verdict": ""
+   },
+   "locked": false
+  },
+  "b5-4": {
+   "speaker": "Narrator",
+   "voice": "Narrator",
+   "text": "Bye.",
+   "wav": "vo/lines/b5-4.wav",
+   "dur_f": 40,
+   "candidates": {},
+   "active": null,
+   "review": {
+    "verdict": ""
+   },
+   "locked": false
+  }
+ },
+ "slots": {
+  "a1-1": {
+   "kind": "video",
+   "chapter": "1. Opening",
+   "medium": "H3",
+   "active": "c1",
+   "locked": false,
+   "review": {
+    "verdict": "",
+    "tags": [],
+    "note": "",
+    "marks": [],
+    "marks_at_f": null
+   },
+   "comments": [],
+   "candidates": {
+    "c1": {
+     "file": "h3/clips/a1-1.mp4",
+     "kind": "H3",
+     "dur_f": null,
+     "has_audio": true,
+     "provenance": {
+      "engine": "h3",
+      "prompt_file": null,
+      "refs": [],
+      "job_id": null,
+      "licence": "own-generated",
+      "credit": null
+     }
+    }
+   }
+  },
+  "a1-2": {
+   "kind": "video",
+   "chapter": "1. Opening",
+   "medium": "H3",
+   "active": "c1",
+   "locked": false,
+   "review": {
+    "verdict": "",
+    "tags": [],
+    "note": "",
+    "marks": [],
+    "marks_at_f": null
+   },
+   "comments": [],
+   "candidates": {
+    "c1": {
+     "file": "h3/clips/a1-2.mp4",
+     "kind": "H3",
+     "dur_f": null,
+     "has_audio": true,
+     "provenance": {
+      "engine": "h3",
+      "prompt_file": null,
+      "refs": [],
+      "job_id": null,
+      "licence": "own-generated",
+      "credit": null
+     }
+    },
+    "c2": {
+     "file": "h3/clips/a1-2-v2.mp4",
+     "kind": "H3",
+     "dur_f": null,
+     "has_audio": true,
+     "provenance": {
+      "engine": "h3",
+      "prompt_file": null,
+      "refs": [],
+      "job_id": null,
+      "licence": "own-generated",
+      "credit": null
+     }
+    }
+   }
+  },
+  "a2-1": {
+   "kind": "video",
+   "chapter": "5. Ending",
+   "medium": "H3",
+   "active": "c1",
+   "locked": false,
+   "review": {
+    "verdict": "",
+    "tags": [],
+    "note": "",
+    "marks": [],
+    "marks_at_f": null
+   },
+   "comments": [],
+   "candidates": {
+    "c1": {
+     "file": "h3/clips/a2-1.mp4",
+     "kind": "H3",
+     "dur_f": null,
+     "has_audio": true,
+     "provenance": {
+      "engine": "h3",
+      "prompt_file": null,
+      "refs": [],
+      "job_id": null,
+      "licence": "own-generated",
+      "credit": null
+     }
+    }
+   }
+  },
+  "b5-3": {
+   "kind": "video",
+   "chapter": "5. Ending",
+   "medium": "H3",
+   "active": "c1",
+   "locked": true,
+   "review": {
+    "verdict": "",
+    "tags": [],
+    "note": "",
+    "marks": [],
+    "marks_at_f": null
+   },
+   "comments": [],
+   "candidates": {
+    "c1": {
+     "file": "h3/clips/b5-3.mp4",
+     "kind": "H3",
+     "dur_f": null,
+     "has_audio": true,
+     "provenance": {
+      "engine": "h3",
+      "prompt_file": null,
+      "refs": [],
+      "job_id": null,
+      "licence": "own-generated",
+      "credit": null
+     }
+    }
+   }
+  },
+  "b5-4": {
+   "kind": "video",
+   "chapter": "5. Ending",
+   "medium": "H3",
+   "active": "c1",
+   "locked": false,
+   "review": {
+    "verdict": "",
+    "tags": [],
+    "note": "",
+    "marks": [],
+    "marks_at_f": null
+   },
+   "comments": [],
+   "candidates": {
+    "c1": {
+     "file": "h3/clips/b5-4.mp4",
+     "kind": "H3",
+     "dur_f": null,
+     "has_audio": true,
+     "provenance": {
+      "engine": "h3",
+      "prompt_file": null,
+      "refs": [],
+      "job_id": null,
+      "licence": "own-generated",
+      "credit": null
+     }
+    }
+   }
+  }
+ },
+ "tracks": [
+  {
+   "id": "V1",
+   "kind": "video",
+   "items": [
+    {
+     "id": "v1_001",
+     "slot": "a1-1",
+     "start_f": 0,
+     "dur_f": 48,
+     "src_in_f": 0,
+     "src_out_f": 48,
+     "speed": 1,
+     "hold_f": 0,
+     "transition": "cut",
+     "vo_line": "a1-1",
+     "audio": {
+      "enabled": true,
+      "gain": 1
+     }
+    },
+    {
+     "id": "v1_002",
+     "slot": "a1-2",
+     "start_f": 48,
+     "dur_f": 72,
+     "src_in_f": 10,
+     "src_out_f": 82,
+     "speed": 1,
+     "hold_f": 0,
+     "transition": "cut",
+     "vo_line": "a1-2",
+     "audio": {
+      "enabled": true,
+      "gain": 1
+     }
+    },
+    {
+     "id": "v1_003",
+     "slot": "a2-1",
+     "start_f": 120,
+     "dur_f": 96,
+     "src_in_f": 0,
+     "src_out_f": 192,
+     "speed": 2,
+     "hold_f": 0,
+     "transition": "cut",
+     "vo_line": "a2-1",
+     "audio": {
+      "enabled": true,
+      "gain": 1
+     }
+    },
+    {
+     "id": "v1_004",
+     "slot": "b5-3",
+     "start_f": 216,
+     "dur_f": 81,
+     "src_in_f": 77,
+     "src_out_f": 174,
+     "speed": 1.2,
+     "hold_f": 0,
+     "transition": "cut",
+     "vo_line": "b5-3",
+     "audio": {
+      "enabled": true,
+      "gain": 1
+     }
+    },
+    {
+     "id": "v1_005",
+     "slot": "b5-4",
+     "start_f": 297,
+     "dur_f": 60,
+     "src_in_f": 5,
+     "src_out_f": 59,
+     "speed": 1,
+     "hold_f": 6,
+     "transition": "cut",
+     "vo_line": "b5-4",
+     "audio": {
+      "enabled": true,
+      "gain": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "G1",
+   "kind": "gfx",
+   "items": [
+    {
+     "id": "g1_001",
+     "slot": "5.3-subscribe",
+     "start_f": 216,
+     "dur_f": 81,
+     "file": "mograph/out/overlays/b5-3-subscribe.mov",
+     "transparent": true,
+     "anchor": null
+    }
+   ]
+  },
+  {
+   "id": "CAP",
+   "kind": "captions",
+   "items": [
+    {
+     "id": "cap_001",
+     "line": "a1-1",
+     "start_f": 0,
+     "dur_f": 40,
+     "zh": "",
+     "en": "Hello.",
+     "en_dub": "Hello.",
+     "pos": "bottom",
+     "box": {
+      "h": 84,
+      "x0": 660,
+      "x1": 1259
+     }
+    },
+    {
+     "id": "cap_002",
+     "line": "a1-2",
+     "start_f": 48,
+     "dur_f": 30,
+     "zh": "",
+     "en": "This week.",
+     "en_dub": "This week.",
+     "pos": "bottom",
+     "box": {
+      "h": 84,
+      "x0": 660,
+      "x1": 1259
+     }
+    },
+    {
+     "id": "cap_003",
+     "line": "a1-2",
+     "start_f": 80,
+     "dur_f": 30,
+     "zh": "",
+     "en": "This week.",
+     "en_dub": "This week.",
+     "pos": "bottom",
+     "box": {
+      "h": 84,
+      "x0": 660,
+      "x1": 1259
+     }
+    },
+    {
+     "id": "cap_004",
+     "line": "a2-1",
+     "start_f": 120,
+     "dur_f": 90,
+     "zh": "",
+     "en": "Why it matters.",
+     "en_dub": "Why it matters.",
+     "pos": "bottom",
+     "box": {
+      "h": 84,
+      "x0": 660,
+      "x1": 1259
+     }
+    },
+    {
+     "id": "cap_005",
+     "line": "b5-3",
+     "start_f": 216,
+     "dur_f": 81,
+     "zh": "",
+     "en": "Subscribe.",
+     "en_dub": "Subscribe.",
+     "pos": "bottom",
+     "box": {
+      "h": 84,
+      "x0": 660,
+      "x1": 1259
+     }
+    },
+    {
+     "id": "cap_006",
+     "line": "b5-4",
+     "start_f": 297,
+     "dur_f": 60,
+     "zh": "",
+     "en": "Bye.",
+     "en_dub": "Bye.",
+     "pos": "bottom",
+     "box": {
+      "h": 84,
+      "x0": 660,
+      "x1": 1259
+     }
+    }
+   ]
+  },
+  {
+   "id": "A_VO",
+   "kind": "audio",
+   "role": "dialogue",
+   "items": [
+    {
+     "id": "vo_001",
+     "line": "a1-1",
+     "start_f": 0,
+     "dur_f": 40,
+     "gain": 1
+    },
+    {
+     "id": "vo_002",
+     "line": "a1-2",
+     "start_f": 48,
+     "dur_f": 50,
+     "gain": 1
+    },
+    {
+     "id": "vo_003",
+     "line": "a2-1",
+     "start_f": 120,
+     "dur_f": 70,
+     "gain": 1
+    },
+    {
+     "id": "vo_004",
+     "line": "b5-3",
+     "start_f": 216,
+     "dur_f": 60,
+     "gain": 1
+    },
+    {
+     "id": "vo_005",
+     "line": "b5-4",
+     "start_f": 297,
+     "dur_f": 40,
+     "gain": 1
+    }
+   ]
+  },
+  {
+   "id": "A_MUS",
+   "kind": "audio",
+   "role": "music",
+   "duck": {
+    "under": [
+     "A_VO",
+     "V1"
+    ]
+   },
+   "items": [
+    {
+     "id": "mus_a",
+     "file": "audio/bed-a.wav",
+     "start_f": 0,
+     "dur_f": 357,
+     "in_f": 0,
+     "gain_db": -17,
+     "fade_in_f": 36,
+     "fade_out_f": 96
+    }
+   ]
+  }
+ ],
+ "markers": [
+  {
+   "id": "mk_1",
+   "at_f": 220,
+   "actor": "editor",
+   "label": "check snap",
+   "color": "yellow"
+  }
+ ],
+ "seen": {
+  "editor": 1
+ }
+}

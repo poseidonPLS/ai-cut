@@ -1,0 +1,19 @@
+ai-cut
+Copyright (c) 2026 The ai-cut authors. Released under the MIT License (see LICENSE).
+
+Bundled third-party code: none. ai-cut uses only the Node.js and Python standard libraries.
+
+Used at run time, not bundled (install them yourself; each has its own licence):
+- FFmpeg / ffprobe (LGPL or GPL, depending on your build): compile, preview, peaks, thumbnails.
+- Pillow (MIT-CMU, optional): text cards and Shorts.
+- Chrome or chrome-headless-shell (BSD-style, optional): baking HTML graphics (ai-cut gfx).
+- Apple AVFoundation / AppKit / WebKit (macOS system frameworks): Cut.app.
+
+Fonts: none are shipped. Text cards and Shorts use fonts already on the system, or the ones named in
+AI_CUT_FONT, AI_CUT_FONT_CJK, AI_CUT_FONT_BLACK and AI_CUT_FONT_BOLD.
+
+Cut.app icon (app/Resources/AppIcon*): an original image generated with an AI image model for this
+project and released with it under the MIT License.
+
+Sample media: examples/make-sample.sh generates test patterns and tones with FFmpeg at run time.
+No media files are included in this repository.

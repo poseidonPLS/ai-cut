@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# ai-cut launcher: works from a symlink on PATH (e.g. ln -s "$PWD/bin/ai-cut" /usr/local/bin/ai-cut).
+SELF="${BASH_SOURCE[0]}"
+while [ -L "$SELF" ]; do
+  DIR="$(cd -P "$(dirname "$SELF")" && pwd)"
+  SELF="$(readlink "$SELF")"
+  [[ "$SELF" != /* ]] && SELF="$DIR/$SELF"
+done
+ROOT="$(cd -P "$(dirname "$SELF")/.." && pwd)"
+exec node "$ROOT/cli.mjs" "$@"

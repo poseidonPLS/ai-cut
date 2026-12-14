@@ -1,0 +1,9 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #fbf5e6; }</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>window.__hf={buildReady:{}};window.__hf.buildReady.scene=new Promise(r=>window.sceneReady=r);window.DUR=2.000;</script>
+<script src="lib/kit.js"></script>
+<script src="scene.js"></script>
+<script>(async()=>{await KIT.ready();const R=SCENE(window.DUR);window.addEventListener("hf-seek",e=>R(e.detail.time));R(0);window.sceneReady();})();</script>
+</body></html>

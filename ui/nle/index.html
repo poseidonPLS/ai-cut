@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cut</title>
+<link rel="stylesheet" href="./nle.css">
+</head>
+<body>
+<div id="app" class="nle">
+  <section class="pane browser" id="browser" aria-label="Browser">
+    <div class="split split-l" data-split="l" title="Drag to resize (double-click to reset)"></div>
+    <header class="pane-head">
+      <button type="button" id="proj-btn" class="proj-btn" title="Switch project">Project</button>
+      <input type="search" id="bin-search" placeholder="Search clips" aria-label="Search the browser">
+    </header>
+    <div class="bin-filters" role="group" aria-label="Show">
+      <button type="button" data-binf="all" aria-pressed="true">All</button>
+      <button type="button" data-binf="shots" aria-pressed="false">Shots</button>
+      <button type="button" data-binf="vo" aria-pressed="false">Narration</button>
+      <button type="button" data-binf="music" aria-pressed="false">Sound</button>
+      <button type="button" data-binf="media" aria-pressed="false">Other media</button>
+    </div>
+    <div class="bin-view" role="group" aria-label="Browser view">
+      <button type="button" data-binv="filmstrip" aria-pressed="false" title="Filmstrip view: big thumbnails you can skim">Filmstrip</button>
+      <button type="button" data-binv="list" aria-pressed="true" title="List view: sortable columns">List</button>
+      <input type="range" id="bin-size" min="70" max="260" step="10" value="100" aria-label="Thumbnail size" title="Thumbnail size">
+      <select id="bin-sort" aria-label="Sort by" title="Sort by">
+        <option value="story">Story order</option>
+        <option value="name">Name</option>
+        <option value="dur">Duration</option>
+        <option value="status">Status</option>
+        <option value="takes">Number of takes</option>
+      </select>
+    </div>
+    <div class="bin-list" id="bin-list" role="listbox" aria-label="Clips" tabindex="0"></div>
+    <div class="bin-foot" id="bin-foot"></div>
+  </section>
+
+  <section class="pane viewer" id="viewer" aria-label="Viewer">
+    <header class="pane-head viewer-head">
+      <span id="viewer-what" class="viewer-what">Timeline</span>
+      <button type="button" id="viewer-back" class="btn-sm" hidden>Back to timeline (Esc)</button>
+      <span class="grow"></span>
+      <span id="viewer-range" class="viewer-range tabular"></span>
+    </header>
+    <div class="viewer-stage" id="viewer-stage">
+      <div class="viewer-hole" id="viewer-hole">
+        <video id="viewer-video" playsinline preload="auto"></video>
+        <img id="viewer-img" alt="" hidden>
+        <div class="viewer-overlay" id="viewer-overlay" aria-hidden="true"></div>
+        <div class="viewer-empty" id="viewer-empty" hidden></div>
+      </div>
+    </div>
+    <div class="src-scrub" id="viewer-scrub" hidden title="Drag or click to move through the clip; the mouse wheels scrub too">
+      <div class="src-range" id="viewer-scrub-range"></div>
+      <div class="src-head" id="viewer-scrub-head"></div>
+    </div>
+    <div class="transport" role="toolbar" aria-label="Playback">
+      <button type="button" id="t-start" class="btn-icon" title="Go to start (Home)" aria-label="Go to start">|&lt;</button>
+      <button type="button" id="t-back" class="btn-icon" title="Back one frame (Left arrow)" aria-label="Back one frame">&lt;</button>
+      <button type="button" id="t-play" class="btn-play" title="Play or pause (Space)">Play</button>
+      <button type="button" id="t-fwd" class="btn-icon" title="Forward one frame (Right arrow)" aria-label="Forward one frame">&gt;</button>
+      <button type="button" id="t-end" class="btn-icon" title="Go to end (End)" aria-label="Go to end">&gt;|</button>
+      <input id="t-tc" class="tc tabular" value="00:00:00:00" aria-label="Playhead timecode (type a time and press Return)" spellcheck="false">
+      <span id="t-rate" class="t-rate tabular"></span>
+      <span class="grow"></span>
+      <span id="t-mode" class="t-mode"></span>
+    </div>
+  </section>
+
+  <section class="pane inspector" id="inspector" aria-label="Inspector">
+    <div class="split split-r" data-split="r" title="Drag to resize (double-click to reset)"></div>
+    <header class="pane-head tabs" role="tablist">
+      <button type="button" role="tab" id="tab-insp" aria-selected="true" aria-controls="insp-body">Inspector</button>
+      <button type="button" role="tab" id="tab-hist" aria-selected="false" aria-controls="hist-body">History</button>
+      <button type="button" role="tab" id="tab-agents" aria-selected="false" aria-controls="agents-body">Agents</button>
+    </header>
+    <div class="insp-body" id="insp-body" role="tabpanel" aria-labelledby="tab-insp"></div>
+    <div class="hist-body" id="hist-body" role="tabpanel" aria-labelledby="tab-hist" hidden></div>
+    <div class="agents-body" id="agents-body" role="tabpanel" aria-labelledby="tab-agents" hidden></div>
+    <form class="ask" id="ask" aria-label="Ask Claude">
+      <label for="ask-text">Ask Claude about the cut</label>
+      <textarea id="ask-text" rows="2" maxlength="4000" placeholder="e.g. Shorten the selected shot by half a second"></textarea>
+      <div class="ask-row">
+        <small class="ask-note">Uses your Claude plan. It edits through the timeline, so Undo works.</small>
+        <span class="grow"></span>
+        <button type="button" id="ask-stop" class="btn-sm" hidden>Stop</button>
+        <button type="submit" id="ask-go" class="btn-sm primary">Ask</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="toolbar" role="toolbar" aria-label="Timeline tools">
+    <div class="tb-group" role="group" aria-label="Tool">
+      <button type="button" data-tool="select" aria-pressed="true" title="Select (A)">Select</button>
+      <button type="button" data-tool="blade" aria-pressed="false" title="Blade (B)">Blade</button>
+      <button type="button" data-tool="trim" aria-pressed="false" title="Trim (T): edges ripple, edit points roll, inside slips, Option slides">Trim</button>
+      <button type="button" data-tool="position" aria-pressed="false" title="Position (P)">Position</button>
+      <button type="button" data-tool="range" aria-pressed="false" title="Range (R)">Range</button>
+    </div>
+    <div class="tb-group" role="group" aria-label="Edit from the browser">
+      <button type="button" data-cmd="connect" title="Connect at playhead (Q)">Connect</button>
+      <button type="button" data-cmd="insert" title="Insert at playhead (W)">Insert</button>
+      <button type="button" data-cmd="append" title="Append to storyline (E)">Append</button>
+      <button type="button" data-cmd="overwrite" title="Overwrite at playhead (D)">Overwrite</button>
+    </div>
+    <div class="tb-group" role="group" aria-label="Edit">
+      <button type="button" data-cmd="blade-at-playhead" title="Blade at playhead (Cmd+B)">Cut here</button>
+      <button type="button" data-cmd="undo" title="Undo my last change (Cmd+Z)">Undo</button>
+      <button type="button" data-cmd="redo" title="Redo (Shift+Cmd+Z)">Redo</button>
+    </div>
+    <div class="tb-group" role="group" aria-label="Share">
+      <button type="button" data-cmd="export" title="Export (Cmd+E)">Export</button>
+    </div>
+    <span class="grow"></span>
+    <span id="tb-status" class="tb-status" role="status" aria-live="polite"></span>
+    <div class="tb-group" role="group" aria-label="Timeline view">
+      <button type="button" id="tb-snap" aria-pressed="true" title="Snapping (N)">Snap</button>
+      <button type="button" id="tb-skim" aria-pressed="false" title="Skimming (S)">Skim</button>
+      <button type="button" data-cmd="zoom-out" title="Zoom out (Cmd+-)" aria-label="Zoom out">-</button>
+      <input type="range" id="tb-zoom" min="0" max="1000" value="300" aria-label="Timeline zoom">
+      <button type="button" data-cmd="zoom-in" title="Zoom in (Cmd+=)" aria-label="Zoom in">+</button>
+      <button type="button" data-cmd="zoom-fit" title="Zoom to fit (Shift+Z)">Fit</button>
+    </div>
+  </div>
+
+  <section class="timeline" id="timeline" aria-label="Timeline">
+    <div class="split split-t" data-split="t" title="Drag to resize (double-click to reset)"></div>
+    <div class="tl-scroll" id="tl-scroll" tabindex="0" aria-label="Timeline tracks (arrow keys move the playhead)">
+      <div class="tl-canvas" id="tl-canvas">
+        <div class="tl-ruler" id="tl-ruler"><div class="tl-ruler-corner" id="tl-corner"></div><div class="tl-ruler-lane" id="tl-ruler-lane"></div></div>
+        <div class="tl-rows" id="tl-rows"></div>
+        <div class="tl-range" id="tl-range" hidden></div>
+        <div class="tl-skim" id="tl-skim" hidden></div>
+        <div class="tl-snapline" id="tl-snapline" hidden></div>
+        <div class="tl-playhead" id="tl-playhead"><span class="tl-playhead-knob"></span></div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </section>
+</div>
+<div class="picker" id="picker" hidden></div>
+<div class="sheet-back" id="export-back" hidden>
+  <div class="sheet" id="export" role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <header class="sheet-head"><h1 id="export-title">Export</h1><span class="grow"></span><button type="button" class="btn-sm" id="export-close">Done (Esc)</button></header>
+    <div class="sheet-body" id="export-body"></div>
+  </div>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

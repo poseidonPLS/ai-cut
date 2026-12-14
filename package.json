@@ -1,0 +1,16 @@
+{
+  "name": "ai-cut",
+  "version": "0.1.0",
+  "description": "Agent-first video timeline editor: agents edit a JSON timeline through a CLI or MCP, people review in a browser or a native Mac app, ffmpeg compiles it.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "ai-cut": "bin/ai-cut", "ai-cut-mcp": "mcp.mjs" },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "quickstart": "bash examples/quickstart.sh",
+    "serve": "node cli.mjs serve"
+  },
+  "files": ["bin", "cli.mjs", "mcp.mjs", "server.mjs", "lib", "py", "gfx", "ui", "examples", "docs", "README.md", "LICENSE", "NOTICE"],
+  "keywords": ["video", "editor", "timeline", "nle", "ffmpeg", "agent", "mcp", "ai"]
+}

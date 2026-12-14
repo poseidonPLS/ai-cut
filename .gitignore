@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.scratch/
+app/build/
+# episode output when you try the quick start inside the repo
+edit/cut/

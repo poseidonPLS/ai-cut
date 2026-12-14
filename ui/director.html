@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ai-cut Director</title>
+<link rel="stylesheet" href="/cut-ui/host.css">
+<style>
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-sans); }
+  #panel { min-height: 100vh; }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main id="panel" class="panel"></main>
+<script type="module">
+  import { renderMark } from '/cut-ui/marks.js';
+  import * as director from '/cut-ui/director.js';
+  let toastTimer = null;
+  function showToast(text) {
+    let el = document.querySelector('.toast');
+    if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.append(el); }
+    el.textContent = String(text);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.remove(), 3500);
+  }
+  window.renderMark = renderMark;
+  await director.loadStyles?.();
+  director.mount(document.getElementById('panel'), { apiUrl: (p) => p, renderMark, showToast });
+</script>
+</body>
+</html>

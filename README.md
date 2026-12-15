@@ -3,6 +3,8 @@
 An agent-first video editor. AI agents edit the cut through a CLI or MCP. A person watches, picks takes, approves
 or flags shots, and can grab the timeline at any time. FFmpeg renders the result.
 
+![The ai-cut web editor: a shot an agent changed, with two takes to pick from](docs/images/editor.png)
+
 - **One JSON timeline per project** (`edit/timeline.json`), in integer frames. It is easy for a model to read and
   hard to corrupt.
 - **Every edit is an op** (trim, blade, roll, slide, slip, reorder, insert, narration lines, music beds, text cards,
@@ -102,6 +104,8 @@ ai-cut lint --root R && ai-cut strip --item v1_004 --root R      # check, then l
   playback. Build it with `app/build.sh`; details in [app/README.md](app/README.md).
 - **Ask box**: if the `claude` CLI is installed, the editor can type a request ("tighten the second half") and an
   agent edits the cut through the MCP tools, logged as actor `claude-ask`.
+
+![The Director page: take pills, verdict keys, notes and the redo list](docs/images/review.png)
 
 ## Command reference
 

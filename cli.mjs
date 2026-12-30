@@ -10,6 +10,7 @@ import { diffRevs } from './lib/diff.mjs';
 import { findingLine, lint } from './lib/lint.mjs';
 import { changedIds, getEntity, listItems, logLine, selectLog, show } from './lib/query.mjs';
 import { trimRangeOf } from './lib/ops.mjs';
+import { tailRule } from './lib/tailrule.mjs';
 import { queueText, redoQueue } from './lib/queue.mjs';
 import { fail, isViewId, parseTime, timecode, validate, VERDICTS, VIEW_ID_RULE, VIEW_VERDICTS } from './lib/schema.mjs';
 import { writeOtio } from './lib/otio.mjs';
@@ -22,7 +23,7 @@ import { listBackups } from './lib/backups.mjs';
 import * as gfx from './lib/gfx.mjs';
 import { installSignalCleanup, oneShot } from './gfx/chrome.mjs';
 
-const BOOLEAN_FLAGS = new Set(['mine', 'to-bin', 'json', 'vo', 'no-ripple', 'local', 'no-overlays', 'write', 'final', 'to-end', 'force', 'clear', 'add', 'tiktok', 'key-only', 'repair']);
+const BOOLEAN_FLAGS = new Set(['mine', 'to-bin', 'json', 'vo', 'no-ripple', 'local', 'no-overlays', 'write', 'final', 'to-end', 'force', 'clear', 'add', 'tiktok', 'key-only', 'repair', 'apply']);
 const REPEAT_FLAGS = new Set(['set', 'from', 'piece']); // may be given more than once: collected into arrays
 
 const HELP = `ai-cut <cmd> --root <episode dir> [--actor <name>] [--json] [--base-rev N]
@@ -73,6 +74,9 @@ media:  import-media <file|dir>            register media as bin slots (files ou
         (VO lines are addressed with --vo, e.g. pick a1-1 c2 --vo; without it <id> is a slot)
         Writes go through the ai-cut daemon (ai-cut serve) when it is up (single writer), else the lockfile; --local forces the lockfile.
 review: queue [--write]                  redo queue + the commands to run (never runs them; paid ones say so)
+        tail-rule [--apply] [--gfx 1.5] [--video 1.0] [--skip id,id]
+                                         cut each narrated shot soon after its last word: 1.5 s on a graphic, 1.0 s on
+                                         footage. Shows the plan; --apply writes it as one undo step
         lint [--final] [--view ID]       rule checks; exit 2 when there are errors (--view: that Short or dub, missing dub takes are errors)
         diff [--from-rev N] [--to-rev M] what changed between two revs, one sentence each (default from = seen.editor)
 (-- ends the flags: everything after it is positional, e.g. trim --in 3 --root R -- -intro)
@@ -401,6 +405,16 @@ async function run(cmd, { pos, flags }, root, actor) {
     const file = writeOtio(root, load(root), flags.out ?? null);
     return { text: `wrote ${file}`, data: { ok: true, file } };
   }
+  if (cmd === 'tail-rule') {
+    const tl = load(root);
+    const seconds = (name) => (flags[name] === undefined ? undefined : numFlag(flags[name], `--${name}`));
+    const data = await tailRule(path.resolve(root), tl, {
+      gfx: seconds('gfx'), video: seconds('video'), apply: Boolean(flags.apply), baseRev: baseRevOf(flags) ?? null,
+      skip: flags.skip === undefined ? [] : String(flags.skip).split(',').map((s) => s.trim()).filter(Boolean),
+      write: (op, opts) => writeOp(root, { ...op, actor }, { ...opts, local }),
+    });
+    return { text: tailRuleText(data, tl.fps), data };
+  }
   if (Object.hasOwn(WRITE, cmd)) {
     const timeline = load(root);
     const op = { ...WRITE[cmd]({ pos, flags, time, timeline, root }), actor };
@@ -463,6 +477,19 @@ async function run(cmd, { pos, flags }, root, actor) {
     }
     default: throw fail('E_INVALID', `unknown command "${cmd}" (try: ai-cut help)`);
   }
+}
+
+function tailRuleText(data, fps) {
+  const s = (f) => `${(f / fps).toFixed(2)} s`;
+  const n = data.plan.length;
+  const total = `${n} shot${n === 1 ? '' : 's'}, ${data.delta_f > 0 ? '+' : ''}${s(data.delta_f)} in all`;
+  return [
+    ...data.plan.map((p) => `${p.id} ${p.slot} (${p.kind === 'gfx' ? 'graphic' : 'footage'}): ${s(p.cur_f)} -> ${s(p.new_f)}, tail ${p.tail_s} -> ${p.new_tail_s} s${p.hold_f ? `, holds its last frame for ${p.hold_f} f` : ''}`),
+    ...data.refused.map((r) => `${r.id} ${r.slot}: left alone, ${r.why}`),
+    ...data.vo_moved.map((m) => voMovedLine(m, fps)),
+    ...data.unmeasured.map((f) => `not measured (missing, unreadable or silent): ${f}`),
+    !n ? 'nothing to trim' : data.applied ? `rev ${data.rev}: trimmed ${total} (one undo step)` : `plan: ${total}; add --apply to write it`,
+  ].join('\n');
 }
 
 /** "narration b0-6 now starts 0.3 s later (waits 28 f)" / "... back on its mark". */
@@ -843,7 +870,7 @@ async function compileCmd(flags, rootIn) {
 
 /**
  * import [--force]: runs YOUR importer (AI_CUT_IMPORT_CMD, a JSON argv array) with `--root <episode> [--force]`; it must
- * write edit/timeline.json (see docs/TIMELINE.md). ai-cut ships no importer: start from media with `ai-cut new`.
+ * write edit/timeline.json (see docs/DESIGN.md). ai-cut ships no importer: start from media with `ai-cut new`.
  * The importer's progress goes to stderr; the result lists what it could not carry over (legacy.import_notes).
  */
 function importCmd(flags, rootIn) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { apply } from '../lib/ops.mjs';
+import { apply, restoreArgsTo } from '../lib/ops.mjs';
 import { validate } from '../lib/schema.mjs';
 import { applyAndInvert, codeOf, fixture, item } from './_helpers.mjs';
 
@@ -306,4 +306,20 @@ test('add-candidate and insert refuse unsafe ids and paths with E_INVALID', () =
     assert.throws(() => apply(tl, { op: 'insert', args }), codeOf('E_INVALID'), JSON.stringify(args));
   }
   assert.throws(() => apply(tl, { op: 'add-marker', args: { id: '../m', at_f: 1 } }), codeOf('E_INVALID'));
+});
+
+test('undoing a restore that dropped slots and lines puts them back in their old order', () => {
+  const tl = fixture();
+  const target = structuredClone(tl); // the cut as if shot a1-2 had never been there
+  delete target.slots['a1-2'];
+  delete target.vo_lines['a1-2'];
+  for (const t of target.tracks) t.items = t.items.filter((i) => ![i.slot, i.line, i.vo_line].includes('a1-2'));
+  const v1 = target.tracks.find((t) => t.id === 'V1').items;
+  v1.forEach((i, k) => { i.start_f = k ? v1[k - 1].start_f + v1[k - 1].dur_f : 0; });
+  const { timeline, inverse } = apply(tl, { op: 'restore', args: restoreArgsTo(tl, target) });
+  assert.equal(timeline.slots['a1-2'], undefined);
+  const back = apply(timeline, inverse).timeline;
+  assert.deepEqual(Object.keys(back.slots), Object.keys(tl.slots));
+  assert.deepEqual(Object.keys(back.vo_lines), Object.keys(tl.vo_lines));
+  assert.throws(() => apply(tl, { op: 'restore', args: { key_order: { slots: 'a1-1' } } }), (e) => e.code === 'E_INVALID');
 });

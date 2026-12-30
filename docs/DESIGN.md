@@ -302,7 +302,14 @@ dependencies), so the CLI, the MCP server and the daemon share them.
   | `flagged-final` | error, `final` only | any redo verdict left |
 
   Later phases add `vo-late`, `view-broken`, `short-length`, `dub-missing`, `dub-overrun`, `draft-in-cut`,
-  `gfx-stale` and `import-gap`.
+  `gfx-stale`, `import-gap` and `vo-tail` (info: a shot 0.25 s or more off the tail rule, only once it was applied).
+
+- `lib/tailrule.mjs`: `ai-cut tail-rule` and MCP `cut_tail_rule`. `tailPlan(tl, ends, {gfx, video, skip})` is pure and
+  returns the trims; `ends` is seconds to the last word per narration file (the file minus its trailing silence, by
+  ffmpeg silencedetect at -40 dB). `edit/cut/speech-ends.json` caches `{rule, files: {<file>: {key, end_s}}}`. `rule`
+  holds the settings of the last `--apply`, and lint reads those. The plan is tried on a copy first: a shot with no
+  room is listed under `refused` and the rest still goes. It is written as one `trim_many {trims: [{id, out_f, hold_f}]}`
+  op against the rev it was planned on, so one undo takes the whole pass back.
 
 - `lib/queue.mjs`: `redoQueue(tl, log, {root})` returns `{entries, commands}`. One entry per slot or VO line whose
   verdict is `snip`, `fix`, `reroll` or `reject`, and per view the reviewer asked to redo:

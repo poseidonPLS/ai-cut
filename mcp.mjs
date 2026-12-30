@@ -15,6 +15,7 @@ import { writeOtio } from './lib/otio.mjs';
 import { dubPlacement, narratedLines, shortLengthF, shortPieces, viewOf } from './lib/views.mjs';
 import { listVersions, saveVersion, versionDiff } from './lib/versions.mjs';
 import { trimRangeOf } from './lib/ops.mjs';
+import { tailRule } from './lib/tailrule.mjs';
 import { redoQueue } from './lib/queue.mjs';
 import { changedIds, getEntity, listItems, selectLog, show } from './lib/query.mjs';
 import { fail, validate } from './lib/schema.mjs';
@@ -26,7 +27,7 @@ import { ChromePool, installSignalCleanup } from './gfx/chrome.mjs';
 installSignalCleanup();
 const pool = new ChromePool({ log: (m) => process.stderr.write(`${m}\n`) });
 
-const SERVER_INFO = { name: 'ai-cut', version: '0.1.0' };
+const SERVER_INFO = { name: 'ai-cut', version: JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version };
 // Protocol versions this server speaks; a client asking for another gets the latest of these.
 const PROTOCOLS = ['2024-11-05', '2025-03-26', '2025-06-18'];
 const LATEST_PROTOCOL = PROTOCOLS.at(-1);
@@ -126,6 +127,21 @@ const TOOLS = [
       '(shorter refuses with E_NO_ROOM); vo_push = which narration lines would wait, and by how much, at the floor.',
     inputSchema: schema({ id: { type: 'string', description: 'V1 item id' } }, ['root', 'id']),
     run: (a) => wrap(trimRangeOf(load(a.root), a.id)),
+  },
+  {
+    name: 'cut_tail_rule',
+    description:
+      'Cut each narrated V1 shot soon after its last word: gfx seconds on a graphic (default 1.5), video seconds on footage (default 1.0). ' +
+      'Without apply it only answers the plan: [{id, slot, kind, cur_f, new_f, tail_s, new_tail_s}], refused, unmeasured, vo_moved (lines that would wait). ' +
+      'apply=true writes it as ONE undo step. Locked shots and shots in skip are left alone. Measures narration files with ffmpeg once, then caches.',
+    inputSchema: schema({
+      apply: { type: 'boolean' }, gfx: { type: 'number' }, video: { type: 'number' },
+      skip: { type: 'array', items: { type: 'string' }, description: 'Slot or item ids to leave alone' }, actor, base_rev: baseRev, local,
+    }),
+    run: async (a) => wrap(await tailRule(path.resolve(a.root), load(a.root), {
+      gfx: a.gfx, video: a.video, skip: a.skip, apply: a.apply === true, baseRev: a.base_rev ?? null,
+      write: (op, opts) => writeOp(a.root, { ...op, actor: a.actor ?? 'agent' }, { ...opts, local: a.local }),
+    })),
   },
   {
     name: 'cut_lint',

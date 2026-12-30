@@ -22,7 +22,7 @@ import CoreVideo
 import Foundation
 import ImageIO
 
-let cutEngineVersion = "0.1.0"
+let cutEngineVersion = "0.2.0"
 
 // MARK: - Plan model
 

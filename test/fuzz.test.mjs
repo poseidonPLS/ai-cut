@@ -16,7 +16,7 @@ import { fixture, removeDir, tempEpisode } from './_helpers.mjs';
 
 process.env.AI_CUT_TEST_NO_FSYNC = '1'; // thousands of commits: the crash tests cover fsync, this covers logic
 
-export const SEEDS = [1, 7, 42, 1234, 99991, 314159, 2718281, 8675309];
+export const SEEDS = [1, 7, 13, 16, 42, 1234, 99991, 314159, 2718281, 8675309];
 const STEPS = Number(process.env.AI_CUT_FUZZ_STEPS) || 250;
 const STATS = {};
 const ONLY = process.env.AI_CUT_FUZZ_SEED ? [Number(process.env.AI_CUT_FUZZ_SEED)] : null;
@@ -202,10 +202,14 @@ function randomOp(r, tl, snapshots) {
       case 'add_media': return { op: 'add_media', args: { files: [{ file: `edit/media/n${r.int(1, 6)}.${r.pick(['mp4', 'wav', 'png'])}`, dur_f: 50 }] } };
     }
   }
-  switch (r.pick(['trim', 'trim', 'speed', 'slip', 'slip', 'reorder', 'remove', 'move', 'add-candidate', 'pick', 'verdict', 'comment', 'mark', 'lock', 'unlock', 'gain', 'gain-points', 'view', 'restore', 'marker'])) {
+  switch (r.pick(['trim', 'trim', 'trim_many', 'speed', 'slip', 'slip', 'reorder', 'remove', 'move', 'add-candidate', 'pick', 'verdict', 'comment', 'mark', 'lock', 'unlock', 'gain', 'gain-points', 'view', 'restore', 'marker'])) {
     case 'trim': {
       const inF = clip.src_in_f + r.int(-20, 20);
       return { op: 'trim', args: { id: clip.id, in_f: bad ? junk() : Math.max(0, inF), out_f: Math.max(inF + r.int(-5, 60), 0) } };
+    }
+    case 'trim_many': {
+      const some = v1.filter(() => r.chance(0.5));
+      return { op: 'trim_many', args: { trims: (some.length ? some : [clip]).map((c) => ({ id: c.id, out_f: bad ? junk() : Math.max(0, c.src_out_f + r.int(-30, 20)), hold_f: r.pick([0, 0, 4]) })) } };
     }
     case 'speed':
       return { op: 'set-speed', args: { id: clip.id, speed: bad ? junk() : r.pick([0.5, 0.75, 1, 1.25, 1.5, 2, 3]) } };
@@ -390,6 +394,6 @@ test('fuzz: op mix (AI_CUT_FUZZ_STATS=1 prints it)', (t) => {
 });
 
 test('fuzz: the seeds list is fixed (rerun one with AI_CUT_FUZZ_SEED)', () => {
-  assert.deepEqual(SEEDS, [1, 7, 42, 1234, 99991, 314159, 2718281, 8675309]);
+  assert.deepEqual(SEEDS, [1, 7, 13, 16, 42, 1234, 99991, 314159, 2718281, 8675309]);
   assert.ok(path.isAbsolute(paths('/x').timeline));
 });

@@ -50,7 +50,7 @@ test('mcp: initialize, tools/list, cut_show and cut_op over stdio', async () => 
 
     const list = await mcp.rpc('tools/list', {});
     assert.deepEqual(list.result.tools.map((t) => t.name).sort(), [
-      'cut_backups', 'cut_changed', 'cut_diff', 'cut_doctor', 'cut_export_otio', 'cut_get', 'cut_gfx_hits', 'cut_gfx_info', 'cut_gfx_variant', 'cut_lint', 'cut_log', 'cut_ls', 'cut_op', 'cut_preview_status', 'cut_queue', 'cut_redo', 'cut_show', 'cut_trim_range', 'cut_undo', 'cut_validate',
+      'cut_backups', 'cut_changed', 'cut_diff', 'cut_doctor', 'cut_export_otio', 'cut_get', 'cut_gfx_hits', 'cut_gfx_info', 'cut_gfx_variant', 'cut_lint', 'cut_log', 'cut_ls', 'cut_op', 'cut_preview_status', 'cut_queue', 'cut_redo', 'cut_show', 'cut_tail_rule', 'cut_trim_range', 'cut_undo', 'cut_validate',
       'cut_version_restore', 'cut_version_save', 'cut_versions', 'cut_view_render', 'cut_views',
     ]);
     assert.ok(list.result.tools.every((t) => t.inputSchema.type === 'object' && t.inputSchema.required.includes('root')));

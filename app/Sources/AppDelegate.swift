@@ -5,7 +5,7 @@ import AppKit
 import AVFoundation
 import WebKit
 
-let appVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0.1.0"
+let appVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0.2.0"
 /// `ai-cut serve` on 127.0.0.1:7878; CUT_DAEMON_PORT (or AI_CUT_PORT) overrides the port.
 /// CUT_TRACE=1: every bridge message (except time ticks) to stderr, for debugging the page <-> player link.
 let cutTrace = ProcessInfo.processInfo.environment["CUT_TRACE"] == "1"

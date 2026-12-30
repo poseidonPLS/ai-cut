@@ -73,8 +73,8 @@ CLI and MCP writes go through it, so edits show up live on the page.
 **CLI.** Every command prints plain text, or JSON with `--json`. Pass `--actor <name>` (or set `AI_CUT_ACTOR`) so
 the log says who did what. Pass `--base-rev N` to refuse the edit if someone else changed the cut since rev N.
 
-**MCP.** `mcp.mjs` is a stdio MCP server with 25 tools (`cut_show`, `cut_ls`, `cut_op`, `cut_undo`, `cut_log`,
-`cut_lint`, `cut_queue`, `cut_diff`, `cut_views`, `cut_view_render`, `cut_doctor`, ...). Register it in your agent's
+**MCP.** `mcp.mjs` is a stdio MCP server with 26 tools (`cut_show`, `cut_ls`, `cut_op`, `cut_undo`, `cut_log`,
+`cut_lint`, `cut_tail_rule`, `cut_queue`, `cut_diff`, `cut_views`, `cut_view_render`, `cut_doctor`, ...). Register it in your agent's
 MCP config:
 
 ```json
@@ -92,6 +92,22 @@ ai-cut lint --root R && ai-cut strip --item v1_004 --root R      # check, then l
 
 `ai-cut queue` never runs anything. Tell it how your own pipeline re-renders or fixes a shot in `edit/redo.json`
 (see [docs/REDO.md](docs/REDO.md)). Entries you mark `paid` are labelled so agents ask a person first.
+
+## Tighten the pauses
+
+Narrated shots often hang on after the voice stops. `ai-cut tail-rule` finds the last word of every
+narration line and plans a trim for the shot it ends on: 1.0 s after the last word on footage, 1.5 s on a graphic,
+where people are still reading.
+
+```bash
+ai-cut tail-rule --root R                              # shows the plan, changes nothing
+ai-cut tail-rule --apply --root R                      # writes it: one undo step for the whole pass
+ai-cut tail-rule --video 0.6 --skip b0-4 --root R      # your own timing, and shots to leave alone
+```
+
+It also lengthens a shot that cuts off too soon, when its take has more picture. Locked shots are never touched,
+footage never gets a frozen frame, and nothing goes under 2 seconds. After `--apply`, `ai-cut lint` lists shots that
+drift off the rule. It listens to narration files only, so trim shots where someone speaks in the clip itself by hand.
 
 ## The editor's side
 
@@ -119,6 +135,7 @@ ai-cut lint --root R && ai-cut strip --item v1_004 --root R      # check, then l
 | takes and review | `add-candidate`, `pick`, `verdict`, `approve`, `mark`, `comment`, `lock`/`unlock`, `marker`, `seen` |
 | sound and text | `add-vo-line`, `gain`, `gain-points`, `fade`, `add-text`, `caption`, `import-media` |
 | undo | `undo [--mine]`, `redo`, `version save/ls/diff/restore/rm`, `backups ls/restore` |
+| pacing | `tail-rule [--apply]` |
 | checks | `lint [--final]`, `diff`, `queue` |
 | look | `preview`, `snippet`, `hd`, `still`, `strip`, `markstill` |
 | output | `compile`, `view add-short/add-dub/suggest/...`, `compile --view <id>`, `export-otio`, `plan` |
@@ -145,7 +162,7 @@ looks wrong.
 ## Tests
 
 ```bash
-node --test test/*.test.mjs       # about 460 tests; ffmpeg and Chrome tests skip when those are missing
+node --test test/*.test.mjs       # about 470 tests; ffmpeg and Chrome tests skip when those are missing
 bash examples/quickstart.sh       # end to end
 ```
 
